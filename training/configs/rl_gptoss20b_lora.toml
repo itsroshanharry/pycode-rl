@@ -1,0 +1,58 @@
+# DRAFT: validated with `prime train validate` (free, local), never launched.
+# gpt-oss-20b RL pilot on pycode-env with LoRA: train split for training,
+# test split held out for evaluation.
+# Launch (paid, ~2x H100, estimated $7-10 for 20 steps): prime train training/configs/rl_gptoss20b_lora.toml
+mode = "rl"
+name = "pycode-gptoss20b-lora-pilot"
+max_steps = 20
+seq_len = 12288
+
+[model]
+name = "openai/gpt-oss-20b"
+
+[deployment]
+num_train_gpus = 1
+num_infer_gpus = 1
+
+[trainer.model.lora]
+rank = 32
+alpha = 64
+
+[trainer.optim]
+lr = 1e-5
+
+[orchestrator]
+batch_size = 64          # attempts per step: 8 tasks x 8 attempts
+
+[orchestrator.train]
+group_size = 8           # attempts per task, compared within the group
+
+[orchestrator.train.sampling]
+temperature = 1.0
+max_completion_tokens = 8192
+
+[[orchestrator.train.source]]
+name = "pycode-train"
+env.taskset.id = "itsroshanharry/pycode-env"
+env.taskset.split = "train"
+env.agent.harness.id = "null"
+env.agent.runtime.type = "prime"
+
+[orchestrator.eval]
+interval = 5             # score the held-out split every 5 steps
+group_size = 4           # default is 1, too noisy on ~23 test tasks
+
+[orchestrator.eval.sampling]
+temperature = 1.0
+max_completion_tokens = 8192
+
+[[orchestrator.eval.source]]
+name = "pycode-test"
+env.taskset.id = "itsroshanharry/pycode-env"
+env.taskset.split = "test"
+env.agent.harness.id = "null"
+env.agent.runtime.type = "prime"
+
+[ckpt]                   # empty: save only the final checkpoint
+
+[inference]
