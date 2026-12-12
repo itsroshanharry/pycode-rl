@@ -1,4 +1,5 @@
-# DRAFT: validated with `prime train validate` (free, local), never launched.
+# DRAFT, never launched. Passed `prime train validate` (free, local) on 2026-12-06,
+# before eval group_size was added; that key exists in the prime-rl config schema.
 # gpt-oss-20b RL pilot on pycode-env with full fine-tuning (all weights updated).
 # Unverified: full fine-tuning of a 20B model may not fit on 1 training GPU; the
 # platform checks this only at dispatch. Prefer rl_gptoss20b_lora.toml.

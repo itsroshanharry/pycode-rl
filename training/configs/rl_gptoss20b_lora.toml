@@ -1,4 +1,5 @@
-# DRAFT: validated with `prime train validate` (free, local), never launched.
+# DRAFT, never launched. Passed `prime train validate` (free, local) on 2026-12-06,
+# before eval group_size was added; that key exists in the prime-rl config schema.
 # gpt-oss-20b RL pilot on pycode-env with LoRA: train split for training,
 # test split held out for evaluation.
 # Launch (paid, ~2x H100, estimated $7-10 for 20 steps): prime train training/configs/rl_gptoss20b_lora.toml
