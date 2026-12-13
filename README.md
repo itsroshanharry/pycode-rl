@@ -74,7 +74,6 @@ data/reports/               evidence for every claim: validation, difficulty, pi
                             review, split, leaderboard, harness (raw traces gzipped)
 tests/                      grader cheat suite, early-example checks, taskset option and guard tests
 .devcontainer/              the GitHub Codespace used for all Linux-only steps
-CLAUDE.md                   the project instructions given to Claude Code
 REPORT.md, NOTES.md         report and decision log
 ```
 
@@ -134,8 +133,8 @@ Each script's docstring gives its exact usage.
   - attempts and reviews by models from other families (gpt-oss, DeepSeek);
   - the owner's spot-check.
 - **Model choices.** Claude is not on the leaderboard.
-- **Instructions.** `CLAUDE.md` is the instruction file the work followed, including its budget
-  and safety rules: no model-written code runs outside Prime sandboxes, and spending is capped.
+- **Ground rules.** The work followed fixed budget and safety rules: no model-written code runs
+  outside Prime sandboxes, and spending is capped.
 
 Limitations are listed in [REPORT.md](REPORT.md#limitations).
 
