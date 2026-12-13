@@ -24,6 +24,3 @@ data/external/
 
 # installers and other binaries never belong in the repo
 *.exe
-
-# Claude Code project instructions (kept local, not published)
-CLAUDE.md

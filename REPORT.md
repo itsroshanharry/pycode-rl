@@ -684,7 +684,7 @@ Total: about $6.84 of the $7 cap. 0 sandboxes were left running.
 - **One writing model family:**
   - The tasks were produced with Claude Code, so they share one model's style and blind spots.
   - Claude is not on the leaderboard.
-  - Per-generator pass rates (CLAUDE.md) could not be compared, because no second generator was
+  - Per-generator pass rates (planned) could not be compared, because no second generator was
     used.
 - **Difficulty was calibrated with one model, gpt-oss-20b, which is also on the leaderboard:**
   - its row is labelled as the calibration row;
@@ -703,7 +703,7 @@ Total: about $6.84 of the $7 cap. 0 sandboxes were left running.
   - Some decisions were made by Claude Code: triage reviews, flag dismissals and overrules,
     and the web check for well-known problems, which is labelled not independent.
   - Independent checks are the other-family audit models and the owner's 8-task spot-check.
-    The CLAUDE.md plan asked for a 40-task manual audit; the human sample is 8 tasks.
+    The project plan asked for a 40-task manual audit; the human sample is 8 tasks.
 - **Mixed package versions:**
   - The leaderboard ran on two versions: 0.2.0 (grader v2) for wave 1 and 0.2.1 (grader v3)
     for wave 2.
@@ -722,7 +722,7 @@ Total: about $6.84 of the $7 cap. 0 sandboxes were left running.
   - run locally, so it has no platform record;
   - neither difference is statistically clear.
 - **Not done:**
-  - the cross-benchmark calibration (CLAUDE.md deliverable: compare model rankings with a
+  - the cross-benchmark calibration (planned deliverable: compare model rankings with a
     public benchmark);
   - the planned qwen3.5-9b leaderboard row;
   - the optional upstream PR.

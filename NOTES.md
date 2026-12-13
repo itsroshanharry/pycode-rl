@@ -44,7 +44,7 @@ Every entry in this log, newest first (generated from the headings; entries are 
 - [2026-11-16: Toolchain + login (no spend)](#2026-11-16-toolchain--login-no-spend)
 - [2026-11-16: Hosted evals research (no spend)](#2026-11-16-hosted-evals-research-no-spend)
 - [2026-11-16: Session 1, grounding (no spend)](#2026-11-16-session-1-grounding-no-spend)
-  - [Verified against source (code wins over CLAUDE.md where they differ)](#verified-against-source-code-wins-over-claudemd-where-they-differ)
+  - [Verified against source (code wins over the project plan where they differ)](#verified-against-source-code-wins-over-the-project-plan-where-they-differ)
   - [Model catalog (public `GET /api/v1/models`, 2026-11-16)](#model-catalog-public-get-apiv1models-2026-11-16)
   - [Reference patterns worth copying](#reference-patterns-worth-copying)
 
@@ -85,7 +85,7 @@ Every entry in this log, newest first (generated from the headings; entries are 
 **Next steps, in order:**
 1. ~~Full vf-validate~~ done.
 2. ~~Push 0.2.0 + smoke test~~ done.
-3. Leaderboard (CLAUDE.md section 5; plan in the 2026-11-20 entries):
+3. Leaderboard (plan in the 2026-11-20 entries):
    - all 75 tasks, -r 4, temperature 1.0, reasoning_effort low, max_tokens 16384, -c 8;
    - three waves: (1) DeepSeek + gpt-oss-20b, (2) Gemma 31B + gpt-oss-120b, (3) qwen3.5-9b;
    - check spend and truncation between waves;
@@ -101,7 +101,7 @@ Every entry in this log, newest first (generated from the headings; entries are 
 - Claude Code generated every task (no API generator was needed);
 - the SWE-env reward-hack audit is out of scope.
 
-**How to run things:** see CLAUDE.md section 3 (Codespace workflow), section 7 (gate order) and section 9 (hosted command).
+**How to run things:** see the README's "Reproducing" section (Codespace workflow and hosted command) and its "Pipeline" table (gate order).
 
 ## 2026-11-23: Hosted RL training: pricing checked (no spend, nothing started)
 
@@ -417,7 +417,7 @@ Every entry in this log, newest first (generated from the headings; entries are 
   - `poolside/laguna-s-2.1`: 404 "no longer available on the API: no provider serves";
   - substitute `qwen/qwen3-coder-next`: 404 "No allowed providers are available".
   - Both are "Gateway" models (catalog-listed but served by an outside provider). Coding-specialist slot dropped. Both failures were recorded as provider errors, not model failures (correct separation).
-- **Line-up:** DeepSeek V4.1 Flash, Gemma 4 31B, gpt-oss-120b, Qwen3.6 (16k x 2 attempts), gpt-oss-20b (filter, labelled calibration row). All Hosted by Prime. CLAUDE.md section 5 updated.
+- **Line-up:** DeepSeek V4.1 Flash, Gemma 4 31B, gpt-oss-120b, Qwen3.6 (16k x 2 attempts), gpt-oss-20b (filter, labelled calibration row). All Hosted by Prime. Project plan updated.
 - **Difficulty filter started:**
   - gpt-oss-20b on `data/filter_input.jsonl` (10 hand-written + 90 candidates) x 8 attempts, run `difficulty-r8`, launched under `nohup` in the Codespace;
   - a local watcher holds an SSH session open with a heartbeat, because the Codespace idle timeout is **10 minutes** and cannot be changed on an existing codespace (`gh api user/codespaces/<name>`);
@@ -457,7 +457,7 @@ Same 20 tasks x 4 (seed 2026), max_tokens 8192, temperature 1.0, reasoning_effor
 | token cost / rollout | ~$0.0025 | ~$0.0017 | ~$0.0077 |
 | pass-count histogram (of 4) | 0:1, 1:1, 3:1, 4:17 | 0:6, 2:2, 4:12 | n/a |
 
-- **Qwen stopped early:** the step was heading for about $1.3-1.5 (over the $1 ask-first rule) because I estimated its cost from DeepSeek's token use; it actually uses 2.5x more. Its 0.15 score is again truncation, not difficulty, so it is not viable as a filter on this budget, and the leaderboard will need a higher cap for it (cost implication). **New standing rule in CLAUDE.md: probe every new model (1-2 tasks x 2) before multi-rollout runs.** Qwen spend about $0.25-0.30.
+- **Qwen stopped early:** the step was heading for about $1.3-1.5 (over the $1 ask-first rule) because I estimated its cost from DeepSeek's token use; it actually uses 2.5x more. Its 0.15 score is again truncation, not difficulty, so it is not viable as a filter on this budget, and the leaderboard will need a higher cap for it (cost implication). **New standing rule in the project plan: probe every new model (1-2 tasks x 2) before multi-rollout runs.** Qwen spend about $0.25-0.30.
 - **Gemma is bimodal** (each task either 4/4 or 0/4) and most of its failures **miss a single test**. Inspecting them:
   - **4 spec defects (mine):** the tests rejected inputs that the spec did not exclude:
     - c0035: "digits" (full-width 0 rejected);
@@ -483,7 +483,7 @@ Settings: `deepseek/deepseek-v4.1-flash-1017` (live price $0.04368 in / $0.70 ou
 | mean output / reasoning tokens | 1705 / 1514 | 3570 / 3109 |
 | wallet cost | $0.098 ($0.0012/rollout) | $0.232 ($0.0029/rollout) |
 
-- **Finding 1 (harness, not model or task):** at 2048 tokens every failure was truncation. 38 replies were cut off during reasoning (no code); 7 were cut off mid-code (SyntaxError, because the reply had no closing fence). Using 2048 for the difficulty filter would have discarded good tasks as "unsolvable". **Decision: max_tokens 8192 for filter/leaderboard runs**, not CLAUDE.md's starting 2048. Pass rates must always be read together with the truncation rate.
+- **Finding 1 (harness, not model or task):** at 2048 tokens every failure was truncation. 38 replies were cut off during reasoning (no code); 7 were cut off mid-code (SyntaxError, because the reply had no closing fence). Using 2048 for the difficulty filter would have discarded good tasks as "unsolvable". **Decision: max_tokens 8192 for filter/leaderboard runs**, not the plan's starting 2048. Pass rates must always be read together with the truncation rate.
 - **Finding 2 (difficulty):** with enough tokens the filter model solves 17/20 tasks 4/4, so the [1/8, 7/8] keep rule would drop about 85% of candidates as too easy. Open decision: calibrate to a weaker target-policy model, make tasks harder, or both.
 - Failures at 8k:
   - c0031 format_duration: 3 of 4 rollouts truncated even at 8192 (long reasoning);
@@ -642,7 +642,7 @@ Settings: `deepseek/deepseek-v4.1-flash-1017` (live price $0.04368 in / $0.70 ou
 ## 2026-11-18: Prompt generate_v2 (difficulty levers)
 
 - **Motivation (user):** company DSA interviews use questions that are hard to answer with AI or recall. Adopt their *principles*, not the questions: real interview questions get posted to LeetCode/GfG and are contaminated.
-- **v2 levers:** twist / combo / efficiency / spec-trap (see CLAUDE.md Stage 1). Medium tasks use 1 or more, hard tasks 2 or more, recorded in `meta.levers`. If a task resembles a known problem, the twist must change the answer for tested inputs.
+- **v2 levers:** twist / combo / efficiency / spec-trap (see the project plan, Stage 1). Medium tasks use 1 or more, hard tasks 2 or more, recorded in `meta.levers`. If a task resembles a known problem, the twist must change the answer for tested inputs.
 - **Efficiency lever closes a real gap:** b01/b02 tests check correctness mostly on small inputs, so an O(n^3) brute force would usually pass. v2 hard tasks ship `slow.py` (correct but naive). `02a` requires it to score 0 **by timing out** (`timeouts > 0`, not by being wrong) and records `reference_seconds`. `taskfiles.build_row` reads the optional `slow.py` into the row's `slow_reference` and errors if `levers` contains "efficiency" without it. Builder output for existing tasks is unchanged (candidates sha `c4408cda...`).
 - **Design note:** wall-clock-based rejection is acceptable only with a large margin (reference well under 1 s vs naive above 200 s), so machine speed can't flip the result. This is consistent with the "no flaky timing assertions" rule: the test asserts outputs; the grader's time limit does the rejecting.
 
@@ -719,7 +719,7 @@ Settings: `deepseek/deepseek-v4.1-flash-1017` (live price $0.04368 in / $0.70 ou
   - 0/8 tasks get one stronger-model rollout before manual inspection;
   - the filter model may appear on the leaderboard as a disclosed baseline row;
   - the contamination judge also asks an open "is this a known LeetCode/Codeforces problem?" question.
-  CLAUDE.md sections 7 and 9 are updated.
+  The project plan is updated.
 - Rejected or corrected from the review:
   - it described the v0 API (`SandboxEnv`, `load_environment`, `Rubric`, `vf-eval`);
   - it claimed "50 tasks make 10-point gaps credible" (CIs are about +/-13 points; use paired comparisons);
@@ -730,7 +730,7 @@ Settings: `deepseek/deepseek-v4.1-flash-1017` (live price $0.04368 in / $0.70 ou
 
 ## 2026-11-16: Contamination plan revised (Stage 4)
 
-- **Change:** drop MinHash-LSH and use exact all-pairs n-gram overlap (5-gram Jaccard + longest common token run) plus an **LLM-judge rephrase check** on the top-k nearest benchmark problems. CLAUDE.md Stage 4, section 3 and the layout comment are updated.
+- **Change:** drop MinHash-LSH and use exact all-pairs n-gram overlap (5-gram Jaccard + longest common token run) plus an **LLM-judge rephrase check** on the top-k nearest benchmark problems. The project plan is updated.
 - **Why:**
   - MinHash is an *approximation* of Jaccard used for near-duplicate removal at web-corpus scale. Our scale (about 500 tasks x a few thousand benchmark problems) allows exact comparison in seconds.
   - Lab-standard benchmark decontamination is exact n-gram overlap (GPT-3: 13-gram; GPT-4: 50-char substring).
@@ -775,7 +775,7 @@ Settings: `deepseek/deepseek-v4.1-flash-1017` (live price $0.04368 in / $0.70 ou
 - Root dev project `pyproject.toml` (Python 3.12, `package = false`) pins `verifiers` to git `20c549f` (the runner's). It resolves as **0.4.1.dev150, identical to the runner**. `pycode-env` is installed editable from `environments/pycode`. `.venv` is about 300 MB; no torch.
 - `environments/pycode/pyproject.toml`: `verifiers>=0.4.1.dev150`. A higher floor (e.g. prime-envs' current `>=0.4.2.dev47`) would make the runner pull a newer verifiers from PyPI. Removed the `authors` line that `uv init` filled from this machine's git identity (a work account), plus the nested `.git`.
 - **BLOCKER: verifiers v1 runtimes do not import on native Windows.** `verifiers/v1/runtimes/limiters.py` and `runtimes/native_compose.py` do `import fcntl` (Unix-only), in both the runner's commit and `main`. So `vf-validate`, `vf-run`, `vf-debug`, and anything touching `vf.Runtime` fail with `ModuleNotFoundError: fcntl`. Other Unix-only bits: `os.killpg` (subprocess/docker backends) and `prctl` (MCP server). Hosted evals are unaffected (Linux). Data-only pipeline steps (generation, contamination, stats) are unaffected.
-- Options: (A) run verifiers CLIs inside a Prime sandbox; (B) GitHub Codespaces (Linux, free monthly quota, VS Code attaches, no laptop RAM); (C) a local `fcntl` shim (hack, may hit more issues); (D) WSL2/Docker (excluded by CLAUDE.md).
+- Options: (A) run verifiers CLIs inside a Prime sandbox; (B) GitHub Codespaces (Linux, free monthly quota, VS Code attaches, no laptop RAM); (C) a local `fcntl` shim (hack, may hit more issues); (D) WSL2/Docker (excluded by the project plan).
 - **Decision: (B) GitHub Codespaces.** Rule: verifiers CLIs (`vf-validate`, `vf-run`, `vf-debug`) run in the Codespace; editing, data scripts, and `prime eval run --hosted` can run on Windows.
   - Repo: private `itsroshanharry/pycode-rl`. Commits use a repo-local identity (Roshan Kumar); the laptop's global git identity belongs to someone else, so never change it. `gh` active account is `itsroshanharry` (another user's accounts are also logged in, inactive). The token has no `workflow` scope, so `gh auth refresh -s workflow` is needed before pushing `.github/workflows`.
   - `.gitattributes` forces LF (global `core.autocrlf` would otherwise convert to CRLF).
@@ -813,18 +813,18 @@ Command: `prime eval run primeintellect/humaneval --hosted -m deepseek/deepseek-
 
 Sources: docs `tutorials-environments/hosted-evaluations.md`, `evaluating.md`, `api-reference/hosted-evaluations/create-hosted-evaluation.md`, `traces/*` (fetched 2026-11-16); Prime CLI source `_refs/prime-cli` @ `ffe0de2` (2026-11-13), mainly `commands/evals.py`, `utils/eval_config.py`, `utils/environment_runtime.py`; public Hub endpoint `GET api.primeintellect.ai/api/v1/environmentshub/<owner>/<name>/@latest`.
 
-**Decision: hosted evals (`prime eval run <owner>/pycode-env --hosted`) are the primary path for the leaderboard.** This changes CLAUDE.md section 9's decision order.
+**Decision: hosted evals (`prime eval run <owner>/pycode-env --hosted`) are the primary path for the leaderboard.** This changes the project plan's decision order.
 
 | # | Finding | Implication |
 |---|---|---|
-| H1 | `prime eval run` **without `--hosted` no longer runs anything**. It prints "prime no longer runs evaluations locally" and exits. | CLAUDE.md option 2 is hosted-only. Local runs stay `vf-run` (or prime-rl `uv run eval`). |
+| H1 | `prime eval run` **without `--hosted` no longer runs anything**. It prints "prime no longer runs evaluations locally" and exits. | The plan's option 2 is hosted-only. Local runs stay `vf-run` (or prime-rl `uv run eval`). |
 | H2 | **v1 support: strong evidence, no explicit doc statement.** (a) `prime env push` classifies packages as `VERIFIERS_V1` when the `verifiers` lower bound is >= 0.2.0 (or with `--runtime v1`). (b) The hosted CLI folds TOML `taskset = {...}` / `harness = {...}` into `env_args.config.{taskset,harness}`, which is the v1 shape. (c) Prime Traces "supports the verifiers v1 trace format". (d) Prime's own v1 envs are public on the Hub (`primeintellect/humaneval`, `primeintellect/livecodebench`, tags `v1`, `verifiers>=0.3.1`). (e) Hosted defaults `allow_sandbox_access=true` and `allow_tunnel_access=true` match the v1 prime-runtime design (one sandbox per rollout plus a tunnel). However, the hosted docs still say `env_args` go to `load_environment()`, and the API forwards v0 flags (`--independent-scoring`, `--state-columns`). | **Probe before building on it:** a hosted run of Prime's own v1 `primeintellect/humaneval` with `-n 2 -r 1` (pennies). It also measures billing rows and trace behavior. |
 | H3 | Hosted runs **always use the `@latest` published version**; the CLI resolves `/@latest` even when the local code differs. No pinning. | Freeze the package during the leaderboard (no `prime env push`). Record the Hub `version_id` and `sha256` before and after each batch. |
 | H4 | **Hosted runs expose almost no v1 agent knobs.** Only `env_args` (with `config.taskset` / `config.harness`), `sampling_args`, `max_tokens`, `temperature`, `-n`, `-r`, `-c`, `--max-retries`. There is no way to set `agent.runtime`, `agent.scoring.mode`, `max_turn_tokens`, timeouts, or `select` (no shuffle or skip). | **The package must configure itself.** Make the `null` harness the default via an exported `Env` with `vf.AgentConfig(harness={"id": "null"})` instead of relying on `config.harness` being honored. Put resources, timeouts, network, and scoring on `TaskData`. Select the split through `env_args.config.taskset.split`. |
 | H5 | No shuffle: `-n N` takes the **first N tasks in `load()` order**; `-n -1` means all. | Store `dataset.jsonl` in a pre-shuffled, stratified, seeded order so `-n 20` pilots are representative. Evaluate the full test split with `-n -1`. |
 | H6 | CLI defaults when flags are omitted: model `openai/gpt-4.1-mini`, `-n 5`, `-r 3`. `max_concurrent` is forwarded only if given (the server may auto-compute). Timeout defaults to 1440 min (CLI docs: min 120, max 1440; API: finite 60..5256000). | Always pass `-m`, `-n`, `-r`, `-c`, and `--timeout-minutes 120`. |
 | H7 | **`reasoning_effort` handling differs by input path.** A TOML `[sampling]` or `sampling_args` table moves `reasoning_effort` / `enable_thinking` into `extra_body.chat_template_kwargs` (`_normalize_sampling_args`). The CLI `-S '<json>'` path passes JSON through unchanged. | For Prime Inference models, pass `-S '{"reasoning_effort":"low","temperature":...,"max_tokens":...}'` on the CLI, from a Python driver script (PowerShell JSON quoting is fragile). Confirm in the probe that the effort reaches the model (check token counts). |
-| H8 | **Traces vs results.** Hosted runs upload to Prime Traces when the *workspace* setting is on. The client opt-out (`prime config set-traces-opt-out`, `PRIME_TRACES_OPT_OUT`) controls this machine's Prime Runs routing, and opted-out runs fell back to *legacy sample storage*, **retired 2026-11-06**. With uploads off, per-rollout hosted results may not be stored anywhere. | **Revisit CLAUDE.md's "turn traces off".** At our scale traces are cheap: about 900 leaderboard traces at roughly 30 KB each is about 27 MB, about $0.03 ingestion at $1/GiB. Recommend keeping workspace uploads **on** for hosted evals with a low usage limit, and pulling per-rollout data via `prime traces list --run-id ...` / `prime traces get <id> --raw` for the CIs. Needs the user's decision. |
+| H8 | **Traces vs results.** Hosted runs upload to Prime Traces when the *workspace* setting is on. The client opt-out (`prime config set-traces-opt-out`, `PRIME_TRACES_OPT_OUT`) controls this machine's Prime Runs routing, and opted-out runs fell back to *legacy sample storage*, **retired 2026-11-06**. With uploads off, per-rollout hosted results may not be stored anywhere. | **Revisit the plan's "turn traces off".** At our scale traces are cheap: about 900 leaderboard traces at roughly 30 KB each is about 27 MB, about $0.03 ingestion at $1/GiB. Recommend keeping workspace uploads **on** for hosted evals with a low usage limit, and pulling per-rollout data via `prime traces list --run-id ...` / `prime traces get <id> --raw` for the CIs. Needs the user's decision. |
 | H9 | Hidden tests ride in `trace.task.data`, so they are uploaded to Prime Traces (workspace-private) and ship in the Hub package. | Already in limitations (finding #12). Use `--visibility PRIVATE` until the final push. |
 | H10 | Billing. With Prime Inference (no `--api-base-url`), tokens are billed at catalog rates and "the hosted evaluation sandbox runtime is not billed separately". **Unclear whether the per-rollout Prime sandboxes the v1 runtime spawns are billed.** `GET /api/v1/billing/wallet` returns the balance plus up to 100 recent billing rows. | Measure real $/rollout from billing rows after the humaneval probe and after the pilot. |
 | H11 | Hosted runs execute on Prime's Linux infra, so the **Windows `prime_tunnel`/frpc risk (finding #15) does not apply to them**. It still applies to local `vf-run` pilots. `vf-validate` needs no tunnel (no model), so Stage 2 works locally either way. | Another reason to prefer hosted for model runs from this laptop. |
@@ -836,13 +836,13 @@ Sources: docs `tutorials-environments/hosted-evaluations.md`, `evaluating.md`, `
 
 ## 2026-11-16: Session 1, grounding (no spend)
 
-**State:** workspace had only CLAUDE.md. Shallow clones (read-only) in `_refs/`:
+**State:** workspace had only the project plan. Shallow clones (read-only) in `_refs/`:
 - `verifiers` @ `672d020` (2026-11-15)
 - `prime-envs` @ `b41d875` (2026-11-12; envs pin `verifiers>=0.4.2.dev47`)
 
 **Local toolchain:** git 2.51, gh, Python 3.13.5 (system), **uv 0.10.6 (pip-installed under Python313\Scripts)**, **`prime` CLI not installed**.
 
-### Verified against source (code wins over CLAUDE.md where they differ)
+### Verified against source (code wins over the project plan where they differ)
 
 | # | Topic | Finding | Action |
 |---|---|---|---|
@@ -852,7 +852,7 @@ Sources: docs `tutorials-environments/hosted-evaluations.md`, `evaluating.md`, `
 | 4 | Default concurrency | `vf-run` and `vf-validate` both default `-c 128` (up to 128 live sandboxes). | Always pass `-c 8`. |
 | 5 | Reasoning defaults | `deepseek/deepseek-v4.1-flash-1017` has `default_effort: "max"`, enabled by default. All 5 leaderboard models support reasoning. Reasoning tokens count against `max_tokens`, so 2048 may truncate. | Set `sampling.reasoning_effort` explicitly (supported: none/low/high/max), record it, and measure in the pilot. Consider `skip_on_truncated`. |
 | 6 | `vf-validate` sandboxes | Default mode (no `--only-*`) runs gold and noop **in separate fresh runtimes**, so 2 sandboxes per task. (`building-environments.md` says "single sandbox"; `debugging.md` and the code say separate.) | Budget 2 sandboxes per candidate for full validation. 500 candidates means about 1000 sandbox boots, likely above the $0.2-0.5 estimate. Pilot first. |
-| 7 | `validate()` runs after `setup()` | `vf-validate` calls `Task.setup` before `validate`. | Drop the `await self.setup(runtime)` call inside `validate()` in the CLAUDE.md sketch (redundant). |
+| 7 | `validate()` runs after `setup()` | `vf-validate` calls `Task.setup` before `validate`. | Drop the `await self.setup(runtime)` call inside `validate()` in the plan's sketch (redundant). |
 | 8 | Hook signatures | Base is `setup(self, trace, runtime)`, but hooks are invoked by parameter name (`utils/decorators.invoke`), so `setup(self, runtime)` is valid. | Sketch signatures OK. |
 | 9 | Finalize timeout | Sketch grades in `finalize` but sets no `TaskTimeout.finalize`; `scoring=120` doesn't cover it. | Add `finalize=` to `TaskTimeout`. |
 | 10 | Grader deps offline | `prepare_uv_script` in `setup` caches the interpreter on the backend; `run_uv_script` reuses it with no network. Fine for shared scoring under `allow=[]`. HumanEval/LCB instead open `scoring.network` to pypi/astral. | Keep the prepare-in-setup design. If switching to isolated, `setup` re-runs in the grading sandbox, so it still works. |
@@ -865,7 +865,7 @@ Sources: docs `tutorials-environments/hosted-evaluations.md`, `evaluating.md`, `
 | 17 | Sandbox lifetime | `PrimeConfig.idle_timeout = 3600`s with no hard timeout. A stray sandbox lives up to 1h idle. | Still run `prime sandbox list` after every paid step. |
 
 ### Model catalog (public `GET /api/v1/models`, 2026-11-16)
-All five CLAUDE.md model IDs exist, and their prices match the table exactly:
+All five planned model IDs exist, and their prices match the table exactly:
 `deepseek/deepseek-v4.1-flash-1017` (hosted, 1M ctx, max out 131K), `poolside/laguna-s-2.1` (gateway, no specs listed), `qwen/qwen3.6-35b-a3b` (fp8, 262K), `google/gemma-4-31b-it` (fp4, 262K, **max out 16K**), `openai/gpt-oss-120b` (fp4, 131K).
 
 ### Reference patterns worth copying

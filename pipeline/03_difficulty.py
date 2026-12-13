@@ -12,7 +12,7 @@ Windows). This script prepares the input and summarizes the traces.
   uv run python pipeline/03_difficulty.py summarize <traces.jsonl>
       -> data/reports/difficulty.json (histogram, per-task counts, truncation, keep/drop/triage lists)
 
-Rule (CLAUDE.md stage 3): keep pass rate in [1/8, 7/8]. 0/8 tasks get triage (one
+Rule (pipeline stage 3): keep pass rate in [1/8, 7/8]. 0/8 tasks get triage (one
 attempt with a stronger model; solvable -> keep as "hard", else inspect by hand).
 8/8 tasks are dropped as too easy. A task whose failures are mostly truncation is
 flagged instead of judged: truncation measures the token cap, not the task.
